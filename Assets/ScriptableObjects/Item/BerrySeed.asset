@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd8f4a2facaf65e4ca8e6504f6255fdb, type: 3}
+  m_Name: BerrySeed
+  m_EditorClassIdentifier: Assembly-CSharp::SO_Seed
+  _name: Berry
+  _icon: {fileID: 3706471016571915744, guid: 0609cf73ae76ce441aed970323d9eb64, type: 3}
+  _maxInStack: 10
+  _growthProcess:
+  - {fileID: 11400000, guid: 1bd95809d581efe4eb1667248ba5a240, type: 2}
+  - {fileID: 11400000, guid: 853bfe22564d5b04fbd2221f7671fc9f, type: 2}
+  - {fileID: 11400000, guid: bcab207fe67d8ce4f8f2a2a43e817bd3, type: 2}
+  - {fileID: 11400000, guid: 6fe69b9336cb88d4da3b13548b8ec77f, type: 2}
+  - {fileID: 11400000, guid: 24e1af866ec8dc04db133422493461c7, type: 2}
+  - {fileID: 11400000, guid: 4282b0cfa6f3d194db0b738d228875f1, type: 2}

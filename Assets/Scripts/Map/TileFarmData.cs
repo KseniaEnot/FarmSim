@@ -1,0 +1,41 @@
+using UnityEngine;
+
+// class to hold data for a farm tile, including seed information and growth state
+public class TileFarmData
+{
+    private SO_Seed _seed;
+    private int _seedState;
+
+    public bool IsWater;
+    public bool IsPlow;
+    public int SeedState => _seedState;
+    public SO_Seed Seed => _seed;
+
+
+    public TileFarmData()
+    {
+        IsWater = false;
+        _seedState = -1;
+        _seed = null;
+    }
+
+    public void BreakSeed()
+    {
+        _seed = null;
+        _seedState = -1;
+    }
+
+    public void Plant(SO_Seed seed)
+    {
+        _seed = seed;
+        _seedState = 0;
+    }
+
+    public void Grow()
+    {
+        if (_seed != null && _seedState < _seed.GrowthStateCount)
+        {
+            _seedState++;
+        }
+    }
+}

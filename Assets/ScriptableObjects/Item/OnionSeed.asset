@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd8f4a2facaf65e4ca8e6504f6255fdb, type: 3}
+  m_Name: OnionSeed
+  m_EditorClassIdentifier: Assembly-CSharp::SO_Seed
+  _name: Onion
+  _icon: {fileID: 4206968556728965966, guid: 0609cf73ae76ce441aed970323d9eb64, type: 3}
+  _maxInStack: 10
+  _growthProcess:
+  - {fileID: 11400000, guid: d9289461bfea072438f4b3d2ddd9d2c4, type: 2}
+  - {fileID: 11400000, guid: 42c811779a6565746b14b3eceebac0ab, type: 2}
+  - {fileID: 11400000, guid: 476c3bf5f6f3a4b42bbec44cee8aeda5, type: 2}
+  - {fileID: 11400000, guid: 70a47b2439902464fb39a02143716f46, type: 2}
+  - {fileID: 11400000, guid: beb3b3ca506392f4481faf5ed9589640, type: 2}
+  - {fileID: 11400000, guid: 95772c1e06693364299fc144e01d385c, type: 2}
