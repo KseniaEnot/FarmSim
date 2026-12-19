@@ -1,0 +1,171 @@
+using System;
+using System.Collections;
+using System.Reflection;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+public class FarmModelTests
+{
+    private readonly List<Object> _created = new List<Object>();
+
+    private Type GameType(string name)
+    {
+        return Type.GetType(name + ", Assembly-CSharp", true);
+    }
+
+    private object Model(string name) => Activator.CreateInstance(GameType(name));
+
+    private ScriptableObject Asset(string name)
+    {
+        var asset = ScriptableObject.CreateInstance(GameType(name));
+        _created.Add(asset);
+        return asset;
+    }
+
+    private void SetField(object target, string name, object value)
+    {
+        Type type = target.GetType();
+        while (type != null)
+        {
+            var field = type.GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+            if (field != null) { field.SetValue(target, value); return; }
+            type = type.BaseType;
+        }
+        throw new MissingFieldException(name);
+    }
+
+    private object Get(object target, string name) =>
+        target.GetType().GetProperty(name).GetValue(target);
+
+    private object Call(object target, string name, params object[] args) =>
+        target.GetType().GetMethod(name).Invoke(target, args);
+
+    private ScriptableObject Seed(int stages)
+    {
+        var seed = Asset("SO_Seed");
+        var tiles = new List<TileBase>();
+        for (int i = 0; i < stages; i++)
+        {
+            var tile = ScriptableObject.CreateInstance<Tile>();
+            _created.Add(tile);
+            tiles.Add(tile);
+        }
+        SetField(seed, "_growthProcess", tiles);
+        return seed;
+    }
+
+    private object WorldItem(ScriptableObject definition)
+    {
+        var go = new GameObject("Test item");
+        _created.Add(go);
+        var component = go.AddComponent(GameType("Obj_Item"));
+        SetField(component, "_itemSO", definition);
+        return component;
+    }
+
+    [TearDown]
+    public void Cleanup()
+    {
+        foreach (var obj in _created)
+            if (obj != null) Object.DestroyImmediate(obj);
+        _created.Clear();
+    }
+
+    [Test]
+    public void Grow_WithoutSeed_LeavesEmptyCell()
+    {
+        var cell = Model("TileFarmData");
+        Call(cell, "Grow");
+        Assert.AreEqual(-1, Get(cell, "SeedState"));
+        Assert.IsNull(Get(cell, "Seed"));
+    }
+
+    [Test]
+    public void Grow_StopsAtLastStage()
+    {
+        var cell = Model("TileFarmData");
+        Call(cell, "Plant", Seed(3));
+        for (int i = 0; i < 10; i++) Call(cell, "Grow");
+        Assert.AreEqual(2, Get(cell, "SeedState"));
+    }
+
+    [Test]
+    public void Grow_SingleStage_RemainsAtZero()
+    {
+        var cell = Model("TileFarmData");
+        Call(cell, "Plant", Seed(1));
+        Call(cell, "Grow");
+        Assert.AreEqual(0, Get(cell, "SeedState"));
+    }
+
+    [Test]
+    public void Seed_RequiresPlowedEmptyCell()
+    {
+        var cell = Model("TileFarmData");
+        var seed = Seed(2);
+        Assert.AreEqual(false, Call(seed, "Interact", cell));
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(seed, "Interact", cell));
+        Assert.AreEqual(false, Call(seed, "Interact", cell));
+        Assert.AreEqual(0, Get(cell, "SeedState"));
+    }
+
+    [Test]
+    public void EmptySeed_IsRejected()
+    {
+        var cell = Model("TileFarmData");
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(false, Call(Seed(0), "Interact", cell));
+        Assert.IsNull(Get(cell, "Seed"));
+    }
+
+    [Test]
+    public void Water_OnlySucceedsOnce()
+    {
+        var cell = Model("TileFarmData");
+        var can = Asset("SO_WateringCan");
+        Assert.AreEqual(true, Call(can, "Interact", cell));
+        Assert.AreEqual(false, Call(can, "Interact", cell));
+        Assert.AreEqual(true, Get(cell, "IsWater"));
+    }
+
+    [Test]
+    public void Inventory_StacksThenRejectsWhenFull()
+    {
+        var definition = Asset("SO_Item");
+        SetField(definition, "_maxInStack", 2);
+        var item = WorldItem(definition);
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 1);
+        Assert.AreEqual(true, Call(inventory, "AddItem", item));
+        Assert.AreEqual(true, Call(inventory, "AddItem", item));
+        Assert.AreEqual(false, Call(inventory, "AddItem", item));
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Assert.AreEqual(2, Get(slots[0], "NumberInStack"));
+    }
+
+    [Test]
+    public void LastItem_RemovesSlotContents()
+    {
+        var definition = Asset("SO_Item");
+        var slot = Model("InventoryItem");
+        Call(slot, "AddItem", WorldItem(definition));
+        Call(slot, "ReduceCount");
+        Assert.AreEqual(0, Get(slot, "NumberInStack"));
+        Assert.IsNull(Get(slot, "Item"));
+    }
+
+    [Test]
+    public void Strength_DoesNotDropBelowZero()
+    {
+        var definition = Asset("SO_Item");
+        SetField(definition, "_maxStrength", 1);
+        var slot = Model("InventoryItem");
+        Call(slot, "AddItem", WorldItem(definition));
+        Call(slot, "ReduceStrength");
+        Call(slot, "ReduceStrength");
+        Assert.AreEqual(0, Get(slot, "Strength"));
+    }
+}
