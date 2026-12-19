@@ -5,10 +5,6 @@ public class SO_WateringCan : SO_Tool
 {
     public override bool Interact(TileFarmData tileFarmData)
     {
-        if (tileFarmData.IsWater)
-            return false;
-
-        tileFarmData.IsWater = true;
-        return true;
+        return tileFarmData != null && tileFarmData.TryWater();
     }
 }

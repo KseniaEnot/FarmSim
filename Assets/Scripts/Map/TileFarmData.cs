@@ -6,7 +6,7 @@ public class TileFarmData
     private SO_Seed _seed;
     private int _seedState;
 
-    public bool IsWater;
+    public bool IsWater { get; private set; }
     public bool IsPlow;
     public int SeedState => _seedState;
     public SO_Seed Seed => _seed;
@@ -31,9 +31,18 @@ public class TileFarmData
         _seedState = 0;
     }
 
+    public bool TryWater()
+    {
+        if (IsWater)
+            return false;
+
+        IsWater = true;
+        return true;
+    }
+
     public void Grow()
     {
-        if (_seed != null && _seedState < _seed.GrowthStateCount-1)
+        if (_seed != null && _seedState < _seed.GrowthStateCount - 1)
         {
             _seedState++;
         }

@@ -31,12 +31,11 @@ public class Obj_Inventory : MonoBehaviour, IInventory
 
     private void addItem(Obj_Item item)
     {
-        if (_inventorySystem.AddItem(item))
-        {
-            Destroy(item.gameObject); // todo: consider pooling instead of destroying
-        }
-        SimpleEventBus.OnUpdateInventory?.Invoke(); // if added at activ slot, update the inventory UI
-        // _inventorySystem.DebugItems();
+        if (!_inventorySystem.AddItem(item))
+            return;
+
+        Destroy(item.gameObject); // todo: consider pooling instead of destroying
+        SimpleEventBus.OnUpdateInventory?.Invoke();
     }
 
     public void SetActivItem(int itemNumber)
@@ -52,6 +51,10 @@ public class Obj_Inventory : MonoBehaviour, IInventory
     public void Interact(TileFarmData tileFarmData)
     {
         InventoryItem item = GetActivItem();
+
+        if (item.Item is SO_Tool && item.Strength <= 0)
+            return;
+
         if (item.Item is IInteractableItem interactableItem) // can interact with the item in the active slot
         {
             if (interactableItem.Interact(tileFarmData))
