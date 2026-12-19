@@ -9,9 +9,23 @@ public class SO_Seed : SO_Item, IInteractableItem
     public List<TileBase> GrowthProcess => _growthProcess;
     public int GrowthStateCount => _growthProcess.Count;
 
+    private void OnValidate()
+    {
+        if (_growthProcess == null || _growthProcess.Count == 0)
+        {
+            Debug.LogWarning("Seed must have at least one growth stage.", this);
+            return;
+        }
+
+        for (int i = 0; i < _growthProcess.Count; i++)
+        {
+            if (_growthProcess[i] == null)
+                Debug.LogWarning($"Growth stage {i} has no tile.", this);
+        }
+    }
     public bool Interact(TileFarmData tileFarmData)
     {
-        if (tileFarmData.Seed == null && tileFarmData.IsPlow)
+        if (_growthProcess != null && _growthProcess.Count > 0 && tileFarmData.Seed == null && tileFarmData.IsPlow)
         {
             tileFarmData.Plant(this);
             return true;

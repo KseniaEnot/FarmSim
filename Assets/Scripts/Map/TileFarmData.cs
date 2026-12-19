@@ -33,7 +33,7 @@ public class TileFarmData
 
     public void Grow()
     {
-        if (_seed != null && _seedState < _seed.GrowthStateCount)
+        if (_seed != null && _seedState < _seed.GrowthStateCount-1)
         {
             _seedState++;
         }

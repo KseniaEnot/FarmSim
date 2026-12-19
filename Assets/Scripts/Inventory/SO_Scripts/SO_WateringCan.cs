@@ -5,7 +5,10 @@ public class SO_WateringCan : SO_Tool
 {
     public override bool Interact(TileFarmData tileFarmData)
     {
-        tileFarmData.IsWater = true; // set the tile as watered
+        if (tileFarmData.IsWater)
+            return false;
+
+        tileFarmData.IsWater = true;
         return true;
     }
 }
