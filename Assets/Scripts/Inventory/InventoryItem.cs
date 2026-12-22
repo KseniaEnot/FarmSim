@@ -46,6 +46,9 @@ public class InventoryItem
 
     public void ReduceCount()
     {
+        if (_numberInStack <= 0)
+            return;
+
         _numberInStack--;
         if (_numberInStack == 0) // slot is empty, reset item and strength
         {

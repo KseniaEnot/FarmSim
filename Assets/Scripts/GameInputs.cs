@@ -32,9 +32,17 @@ public class GameInputs : MonoBehaviour
         if (_interactAction.triggered) SimpleEventBus.OnInteract?.Invoke();
         if (_openInventoryAction.triggered) SimpleEventBus.OnOpenInventory?.Invoke();
         // change activ inventory slot
-        if (_setInventoryActiv1.triggered) SimpleEventBus.SetInventoryActiv1?.Invoke(0);
+        /*if (_setInventoryActiv1.triggered) SimpleEventBus.SetInventoryActiv1?.Invoke(0);
         else if (_setInventoryActiv2.triggered) SimpleEventBus.SetInventoryActiv2?.Invoke(1);
         else if (_setInventoryActiv3.triggered) SimpleEventBus.SetInventoryActiv3?.Invoke(2);
-        else if (_setInventoryActiv4.triggered) SimpleEventBus.SetInventoryActiv4?.Invoke(3);
+        else if (_setInventoryActiv4.triggered) SimpleEventBus.SetInventoryActiv4?.Invoke(3);*/
+        if (_setInventoryActiv1.triggered)
+            SimpleEventBus.SelectInventorySlot?.Invoke(0);
+        else if (_setInventoryActiv2.triggered)
+            SimpleEventBus.SelectInventorySlot?.Invoke(1);
+        else if (_setInventoryActiv3.triggered)
+            SimpleEventBus.SelectInventorySlot?.Invoke(2);
+        else if (_setInventoryActiv4.triggered)
+            SimpleEventBus.SelectInventorySlot?.Invoke(3);
     }
 }

@@ -25,10 +25,18 @@ public class TileFarmData
         _seedState = -1;
     }
 
-    public void Plant(SO_Seed seed)
+    public bool TryPlant(SO_Seed seed)
     {
+        if (seed == null || !seed.HasValidGrowthStages)
+            return false;
+
+        if (!IsPlow || _seed != null)
+            return false;
+
         _seed = seed;
         _seedState = 0;
+
+        return true;
     }
 
     public bool TryWater()

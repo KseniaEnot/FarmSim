@@ -6,30 +6,37 @@ using UnityEngine.Tilemaps;
 public class SO_Seed : SO_Item, IInteractableItem
 {
     [SerializeField] private List<TileBase> _growthProcess;
-    public List<TileBase> GrowthProcess => _growthProcess;
-    public int GrowthStateCount => _growthProcess.Count;
+    public IReadOnlyList<TileBase> GrowthProcess => _growthProcess;
+    public int GrowthStateCount => _growthProcess?.Count ?? 0;
 
+    public bool HasValidGrowthStages
+    {
+        get
+        {
+            if (_growthProcess == null ||
+                _growthProcess.Count == 0)
+                return false;
+
+            foreach (TileBase tile in _growthProcess)
+            {
+                if (tile == null)
+                    return false;
+            }
+
+            return true;
+        }
+    }
     private void OnValidate()
     {
-        if (_growthProcess == null || _growthProcess.Count == 0)
+        if (!HasValidGrowthStages)
         {
-            Debug.LogWarning("Seed must have at least one growth stage.", this);
-            return;
-        }
-
-        for (int i = 0; i < _growthProcess.Count; i++)
-        {
-            if (_growthProcess[i] == null)
-                Debug.LogWarning($"Growth stage {i} has no tile.", this);
+            Debug.LogWarning(
+                $"Seed '{name}' has invalid growth stages.",
+                this);
         }
     }
     public bool Interact(TileFarmData tileFarmData)
     {
-        if (_growthProcess != null && _growthProcess.Count > 0 && tileFarmData.Seed == null && tileFarmData.IsPlow)
-        {
-            tileFarmData.Plant(this);
-            return true;
-        }
-        return false;
+        return tileFarmData != null && tileFarmData.TryPlant(this);
     }
 }

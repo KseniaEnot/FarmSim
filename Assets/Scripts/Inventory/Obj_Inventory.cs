@@ -75,21 +75,13 @@ public class Obj_Inventory : MonoBehaviour, IInventory
 
     private void OnEnable()
     {
+        SimpleEventBus.SelectInventorySlot += SetActivItem;
         SimpleEventBus.OnGetItem += addItem;
-
-        SimpleEventBus.SetInventoryActiv1 += SetActivItem;
-        SimpleEventBus.SetInventoryActiv2 += SetActivItem;
-        SimpleEventBus.SetInventoryActiv3 += SetActivItem;
-        SimpleEventBus.SetInventoryActiv4 += SetActivItem;
     }
 
     private void OnDisable()
     {
+        SimpleEventBus.SelectInventorySlot -= SetActivItem;
         SimpleEventBus.OnGetItem -= addItem;
-
-        SimpleEventBus.SetInventoryActiv1 -= SetActivItem;
-        SimpleEventBus.SetInventoryActiv2 -= SetActivItem;
-        SimpleEventBus.SetInventoryActiv3 -= SetActivItem;
-        SimpleEventBus.SetInventoryActiv4 -= SetActivItem;
     }
 }
