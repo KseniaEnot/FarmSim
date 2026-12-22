@@ -50,12 +50,12 @@ public class Obj_Inventory : MonoBehaviour, IInventory
         }
     }
 
-    public void Interact(TileFarmData tileFarmData)
+    public bool Interact(TileFarmData tileFarmData)
     {
         InventoryItem item = GetActivItem();
 
         if (item.Item is SO_Tool && item.Strength <= 0)
-            return;
+            return false;
 
         if (item.Item is IInteractableItem interactableItem) // can interact with the item in the active slot
         {
@@ -70,8 +70,10 @@ public class Obj_Inventory : MonoBehaviour, IInventory
                     item.ReduceCount();
                 }
                 Changed?.Invoke();
+                return true;
             }
         }
+        return false;
     }
 
 

@@ -9,6 +9,6 @@ public interface IInventory
     int InventoryCellsCount { get; }
     int NumberActivItem { get; }
     public InventoryItem GetActivItem();
-    public void Interact(TileFarmData tileFarmData);
+    public bool Interact(TileFarmData tileFarmData);
     public void SetActivItem(int itemNumber);
 }

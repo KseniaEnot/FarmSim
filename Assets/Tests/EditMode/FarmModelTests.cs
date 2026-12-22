@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using System.Linq.Expressions;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
@@ -80,7 +81,7 @@ public class FarmModelTests
     public void Grow_StopsAtLastStage()
     {
         var cell = Model("TileFarmData");
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(true, Call(cell, "TryPlant", Seed(3)));
         for (int i = 0; i < 10; i++) Call(cell, "Grow");
         Assert.AreEqual(2, Get(cell, "SeedState"));
@@ -90,7 +91,7 @@ public class FarmModelTests
     public void Grow_SingleStage_RemainsAtZero()
     {
         var cell = Model("TileFarmData");
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(true, Call(cell, "TryPlant", Seed(1)));
         Call(cell, "Grow");
         Assert.AreEqual(0, Get(cell, "SeedState"));
@@ -102,7 +103,7 @@ public class FarmModelTests
         var cell = Model("TileFarmData");
         var seed = Seed(2);
         Assert.AreEqual(false, Call(seed, "Interact", cell));
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(true, Call(seed, "Interact", cell));
         Assert.AreEqual(false, Call(seed, "Interact", cell));
         Assert.AreEqual(0, Get(cell, "SeedState"));
@@ -112,7 +113,7 @@ public class FarmModelTests
     public void EmptySeed_IsRejected()
     {
         var cell = Model("TileFarmData");
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(false, Call(Seed(0), "Interact", cell));
         Assert.IsNull(Get(cell, "Seed"));
     }
@@ -212,7 +213,7 @@ public class FarmModelTests
     public void BreakSeed_ClearsGrowthState_AndAllowsReplanting()
     {
         var cell = Model("TileFarmData");
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         var seed = Seed(3);
         Assert.AreEqual(true, Call(cell, "TryPlant", seed));
         Call(cell, "Grow");
@@ -227,7 +228,7 @@ public class FarmModelTests
     public void InvalidSeed_DoesNotReplaceExistingPlant()
     {
         var cell = Model("TileFarmData");
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         var seed = Seed(2);
         Assert.AreEqual(true, Call(cell, "TryPlant", seed));
         Assert.AreEqual(false, Call(cell, "TryPlant", Seed(0)));
@@ -265,7 +266,7 @@ public class FarmModelTests
         var slot = ((IList)Get(system, "InventoryItemsReadOnly"))[0];
         Call(inventory, "Interact", cell);
         Assert.AreEqual(1, Get(slot, "NumberInStack"));
-        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
         Call(inventory, "Interact", cell);
         Assert.AreEqual(0, Get(slot, "NumberInStack"));
         Assert.IsNull(Get(slot, "Item"));
@@ -321,5 +322,18 @@ public class FarmModelTests
         var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
         Assert.IsNull(Get(slots[0], "Item"));
         Assert.AreEqual(0, Get(slots[0], "NumberInStack"));
+    }
+
+    [Test]
+    public void FarmModel_OnlyAcceptsInteractionsOnExistingCells()
+    {
+        var pos = new Vector3Int(1, 2, 0);
+        var model = Activator.CreateInstance(GameType("FarmModel"), (object)new[] { pos });
+        var cellType = GameType("TileFarmData");
+        var cell = Expression.Parameter(cellType, "cell");
+        var plow = Expression.Lambda(Expression.Call(cell, cellType.GetMethod("TryPlow")), cell).Compile();
+        Assert.AreEqual(false, Call(model, "TryInteract", Vector3Int.zero, plow));
+        Assert.AreEqual(true, Call(model, "TryInteract", pos, plow));
+        Assert.AreEqual(false, Call(model, "TryInteract", pos, plow));
     }
 }

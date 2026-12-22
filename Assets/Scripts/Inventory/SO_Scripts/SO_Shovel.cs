@@ -5,16 +5,14 @@ public class SO_Shovel : SO_Tool
 {
     public override bool Interact(TileFarmData tileFarmData)
     {
-        if (tileFarmData.Seed == null && !tileFarmData.IsPlow) // seed is not planted and tile is not plowed, plow it
-        {
-            tileFarmData.IsPlow = true;
-            return true;
-        }
-        else if (tileFarmData.Seed != null) // seed is planted, break it
+        if (tileFarmData == null)
+            return false;
+
+        if (tileFarmData.Seed != null)
         {
             tileFarmData.BreakSeed();
             return true;
         }
-        return false;
+        return tileFarmData.TryPlow();
     }
 }
