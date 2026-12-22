@@ -1,8 +1,10 @@
 using UnityEngine;
+using System;
 
 // entry point for inventory system, holds the inventory system and handles events
 public class Obj_Inventory : MonoBehaviour, IInventory
 {
+    public event Action Changed;
     [SerializeField] private int _sizeInventory;
     [SerializeField] private int _countInventoryCells;
     private InventorySystem _inventorySystem;
@@ -29,13 +31,14 @@ public class Obj_Inventory : MonoBehaviour, IInventory
         _activItem = 0;
     }
 
-    private void addItem(Obj_Item item)
+    public bool TryAdd(Obj_Item item)
     {
-        if (!_inventorySystem.AddItem(item))
-            return;
+        if (item == null || !_inventorySystem.AddItem(item))
+            return false;
 
         Destroy(item.gameObject); // todo: consider pooling instead of destroying
-        SimpleEventBus.OnUpdateInventory?.Invoke();
+        Changed?.Invoke();
+        return true;
     }
 
     public void SetActivItem(int itemNumber)
@@ -44,7 +47,7 @@ public class Obj_Inventory : MonoBehaviour, IInventory
         if (itemNumber < _countInventoryCells && itemNumber > -1)
         {
             _activItem = itemNumber;
-            SimpleEventBus.OnUpdateInventory?.Invoke(); // update the inventory UI when the active item changes
+            Changed?.Invoke();
         }
     }
 
@@ -67,21 +70,10 @@ public class Obj_Inventory : MonoBehaviour, IInventory
                 {
                     item.ReduceCount();
                 }
-                SimpleEventBus.OnUpdateInventory?.Invoke();
+                Changed?.Invoke();
             }
         }
     }
 
 
-    private void OnEnable()
-    {
-        SimpleEventBus.SelectInventorySlot += SetActivItem;
-        SimpleEventBus.OnGetItem += addItem;
-    }
-
-    private void OnDisable()
-    {
-        SimpleEventBus.SelectInventorySlot -= SetActivItem;
-        SimpleEventBus.OnGetItem -= addItem;
-    }
 }

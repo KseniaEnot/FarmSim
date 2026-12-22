@@ -11,6 +11,7 @@ public class Inventory_UI : MonoBehaviour
     [SerializeField] private GameObject _inventorySlot;
     [SerializeField] private GameObject _inventoryActivCels;
     private IInventory _inventory;
+    private GameInputs _inputs;
     private RectTransform _inventoryPanel;
     private RectTransform _inventoryActivCelsPanel;
     private bool _isActive;
@@ -34,9 +35,12 @@ public class Inventory_UI : MonoBehaviour
     private bool _initialized;
 
     [Inject]
-    public void Construct(IInventory inventory)
+    public void Construct(IInventory inventory, GameInputs inputs)
     {
         _inventory = inventory;
+        _inputs = inputs;
+        _inventory.Changed += UpdateUI;
+        _inputs.InventoryRequested += ChangeActivUI;
     }
 
     private void Start()
@@ -121,15 +125,9 @@ public class Inventory_UI : MonoBehaviour
         UpdateUI();
     }
 
-    private void OnEnable()
+    private void OnDestroy()
     {
-        SimpleEventBus.OnUpdateInventory += UpdateUI;
-        SimpleEventBus.OnOpenInventory += ChangeActivUI;
-    }
-
-    private void OnDisable()
-    {
-        SimpleEventBus.OnUpdateInventory -= UpdateUI;
-        SimpleEventBus.OnOpenInventory -= ChangeActivUI;
+        if (_inventory != null) _inventory.Changed -= UpdateUI;
+        if (_inputs != null) _inputs.InventoryRequested -= ChangeActivUI;
     }
 }

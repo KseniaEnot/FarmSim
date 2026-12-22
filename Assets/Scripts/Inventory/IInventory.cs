@@ -1,8 +1,11 @@
 using UnityEngine;
+using System;
 
 // interface for inventory system, defines methods for interacting with inventory
 public interface IInventory
 {
+    event Action Changed;
+    bool TryAdd(Obj_Item item);
     InventorySystem InventorySystem { get; }
     int InventoryCellsCount { get; }
     int NumberActivItem { get; }

@@ -64,13 +64,4 @@ public class FarmSystem : MonoBehaviour
         else _interactTilemap.SetTile(pos, null);
     }
 
-    private void OnEnable()
-    {
-        SimpleEventBus.OnInteract += TryInteract;
-    }
-
-    private void OnDisable()
-    {
-        SimpleEventBus.OnInteract -= TryInteract;
-    }
 }

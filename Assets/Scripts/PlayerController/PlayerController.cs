@@ -30,25 +30,10 @@ public class PlayerController : MonoBehaviour, IMoveable, IGeterPlayerInfo
         }
     }
 
-    private void rotateAndMove(Vector2 vector)
-    {
-        Rotate(vector);
-        Move(vector);
-    }
-
     public Vector3 InteractPos()
     {
         Vector3 worldPos = gameObject.transform.position + new Vector3(_playerDirection.x, _playerDirection.y, 0);
         return worldPos;
     }
 
-    private void OnEnable()
-    {
-        SimpleEventBus.OnMove += rotateAndMove;
-    }
-
-    private void OnDisable()
-    {
-        SimpleEventBus.OnMove -= rotateAndMove;
-    }
 }

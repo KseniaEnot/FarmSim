@@ -1,8 +1,22 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System;
+using Zenject;
 
 public class GameInputs : MonoBehaviour
 {
+    public event Action InventoryRequested;
+    private IMoveable _player;
+    private IInventory _inventory;
+    private FarmSystem _farm;
+
+    [Inject]
+    public void Construct(IMoveable player, IInventory inventory, FarmSystem farm)
+    {
+        _player = player;
+        _inventory = inventory;
+        _farm = farm;
+    }
     private InputAction _interactAction;
     private InputAction _moveAction;
     private InputAction _openInventoryAction;
@@ -28,21 +42,18 @@ public class GameInputs : MonoBehaviour
 
     void Update()
     {
-        SimpleEventBus.OnMove?.Invoke(_moveAction.ReadValue<Vector2>());
-        if (_interactAction.triggered) SimpleEventBus.OnInteract?.Invoke();
-        if (_openInventoryAction.triggered) SimpleEventBus.OnOpenInventory?.Invoke();
-        // change activ inventory slot
-        /*if (_setInventoryActiv1.triggered) SimpleEventBus.SetInventoryActiv1?.Invoke(0);
-        else if (_setInventoryActiv2.triggered) SimpleEventBus.SetInventoryActiv2?.Invoke(1);
-        else if (_setInventoryActiv3.triggered) SimpleEventBus.SetInventoryActiv3?.Invoke(2);
-        else if (_setInventoryActiv4.triggered) SimpleEventBus.SetInventoryActiv4?.Invoke(3);*/
+        Vector2 movement = _moveAction.ReadValue<Vector2>();
+        _player.Rotate(movement);
+        _player.Move(movement);
+        if (_interactAction.triggered) _farm.TryInteract();
+        if (_openInventoryAction.triggered) InventoryRequested?.Invoke();
         if (_setInventoryActiv1.triggered)
-            SimpleEventBus.SelectInventorySlot?.Invoke(0);
+            _inventory.SetActivItem(0);
         else if (_setInventoryActiv2.triggered)
-            SimpleEventBus.SelectInventorySlot?.Invoke(1);
+            _inventory.SetActivItem(1);
         else if (_setInventoryActiv3.triggered)
-            SimpleEventBus.SelectInventorySlot?.Invoke(2);
+            _inventory.SetActivItem(2);
         else if (_setInventoryActiv4.triggered)
-            SimpleEventBus.SelectInventorySlot?.Invoke(3);
+            _inventory.SetActivItem(3);
     }
 }
