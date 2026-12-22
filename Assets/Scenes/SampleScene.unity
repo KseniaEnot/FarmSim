@@ -322,7 +322,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 02e2249ac41b8244697e48345089e6a5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerController
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.Player.PlayerController
   _speed: 8
 --- !u!114 &207199030
 MonoBehaviour:
@@ -996,7 +996,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: edd19f21f895cb145819da820742bec0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Inventory_UI
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.UI.InventoryView
   _inventoryAllItemsGO: {fileID: 1035985316}
   _inventoryActivCelsGO: {fileID: 582883276}
   _inventorySlot: {fileID: 7629307786577409220, guid: fee0bd7a0ed396242a153777170d9126, type: 3}
@@ -1170,7 +1170,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 44df047fbe24b4a438a0534ef682c2aa, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameInputs
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.GameInputController
 --- !u!4 &951820225
 Transform:
   m_ObjectHideFlags: 0
@@ -1197,7 +1197,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b854c8bed7053de4ea3b9fe905787b40, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Obj_Inventory
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.Inventory.InventoryController
   _sizeInventory: 12
   _countInventoryCells: 4
 --- !u!114 &951820227
@@ -1211,7 +1211,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1dbdadae4489ac64aa0035cf0a6ae658, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameInstaller
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.GameInstaller
 --- !u!114 &951820228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1223,7 +1223,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22a76987f3d708b4c8aa49c6f16c9528, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FarmSystem
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.Farming.FarmSystem
   _width: 100
   _height: 100
   _fieldTilemap: {fileID: 1297041972}

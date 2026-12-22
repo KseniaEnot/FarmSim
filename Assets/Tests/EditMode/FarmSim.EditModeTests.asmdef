@@ -1,5 +1,6 @@
 {
   "name": "FarmSim.EditModeTests",
+  "references": ["FarmSim.Game"],
   "includePlatforms": ["Editor"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

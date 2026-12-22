@@ -1,0 +1,10 @@
+{
+  "name": "FarmSim.Game",
+  "rootNamespace": "FarmSim",
+  "references": [
+    "Zenject",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI"
+  ]
+}

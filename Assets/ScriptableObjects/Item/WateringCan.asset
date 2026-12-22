@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ec2ffe7cb9f1de84c924b39d0216d335, type: 3}
   m_Name: WateringCan
-  m_EditorClassIdentifier: Assembly-CSharp::SO_WateringCan
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.Inventory.WateringCanDefinition
   _name: WateringCan
   _icon: {fileID: -8669341311543686296, guid: 8753d2d5cc2105346b534c19b00cce88, type: 3}
   _maxInStack: 1

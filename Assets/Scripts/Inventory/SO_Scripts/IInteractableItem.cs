@@ -1,6 +1,10 @@
+using FarmSim.Farming;
 using UnityEngine;
 
-public interface IInteractableItem
+namespace FarmSim.Inventory
 {
-    public bool Interact(TileFarmData tileFarmData);
+    public interface IInteractableItem
+    {
+        public bool Interact(FarmCell tileFarmData);
+    }
 }

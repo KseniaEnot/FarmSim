@@ -1,14 +1,18 @@
+using FarmSim.Farming;
 using System;
 
-// interface for inventory system, defines methods for interacting with inventory
-public interface IInventory
+namespace FarmSim.Inventory
 {
-    event Action Changed;
-    bool TryAdd(SO_Item item);
-    InventorySystem InventorySystem { get; }
-    int InventoryCellsCount { get; }
-    int NumberActivItem { get; }
-    public InventoryItem GetActivItem();
-    public bool Interact(TileFarmData tileFarmData);
-    public void SetActivItem(int itemNumber);
+    // interface for inventory system, defines methods for interacting with inventory
+    public interface IInventory
+    {
+        event Action Changed;
+        bool TryAdd(ItemDefinition item);
+        InventorySystem InventorySystem { get; }
+        int InventoryCellsCount { get; }
+        int ActiveSlotIndex { get; }
+        public InventoryItem GetActiveItem();
+        public bool Interact(FarmCell tileFarmData);
+        public void SetActiveSlot(int itemNumber);
+    }
 }

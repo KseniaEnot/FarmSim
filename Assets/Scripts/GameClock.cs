@@ -2,35 +2,38 @@ using System;
 using UnityEngine;
 using Zenject;
 
-public sealed class GameClock : ITickable
+namespace FarmSim
 {
-    private readonly float _secondsPerDay;
-    private float _elapsed;
-
-    public int Day { get; private set; } = 1;
-    public event Action<int> DayStarted;
-
-    public GameClock(float secondsPerDay)
+    public sealed class GameClock : ITickable
     {
-        if (secondsPerDay <= 0 || float.IsNaN(secondsPerDay) || float.IsInfinity(secondsPerDay))
-            throw new ArgumentOutOfRangeException(nameof(secondsPerDay));
+        private readonly float _secondsPerDay;
+        private float _elapsed;
 
-        _secondsPerDay = secondsPerDay;
-    }
+        public int Day { get; private set; } = 1;
+        public event Action<int> DayStarted;
 
-    public void Tick() => AdvanceTime(Time.deltaTime);
-
-    public void AdvanceTime(float seconds)
-    {
-        if (seconds < 0 || float.IsNaN(seconds) || float.IsInfinity(seconds))
-            throw new ArgumentOutOfRangeException(nameof(seconds));
-
-        _elapsed += seconds;
-        while (_elapsed >= _secondsPerDay)
+        public GameClock(float secondsPerDay)
         {
-            _elapsed -= _secondsPerDay;
-            Day++;
-            DayStarted?.Invoke(Day);
+            if (secondsPerDay <= 0 || float.IsNaN(secondsPerDay) || float.IsInfinity(secondsPerDay))
+                throw new ArgumentOutOfRangeException(nameof(secondsPerDay));
+
+            _secondsPerDay = secondsPerDay;
+        }
+
+        public void Tick() => AdvanceTime(Time.deltaTime);
+
+        public void AdvanceTime(float seconds)
+        {
+            if (seconds < 0 || float.IsNaN(seconds) || float.IsInfinity(seconds))
+                throw new ArgumentOutOfRangeException(nameof(seconds));
+
+            _elapsed += seconds;
+            while (_elapsed >= _secondsPerDay)
+            {
+                _elapsed -= _secondsPerDay;
+                Day++;
+                DayStarted?.Invoke(Day);
+            }
         }
     }
 }

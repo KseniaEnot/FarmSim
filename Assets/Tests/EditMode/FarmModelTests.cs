@@ -14,7 +14,9 @@ public class FarmModelTests
 
     private Type GameType(string name)
     {
-        return Type.GetType(name + ", Assembly-CSharp", true);
+        var assembly = System.Reflection.Assembly.Load("FarmSim.Game");
+        return Array.Find(assembly.GetTypes(), type => type.Name == name)
+            ?? throw new TypeLoadException(name);
     }
 
     private object Model(string name) => Activator.CreateInstance(GameType(name));
@@ -23,7 +25,7 @@ public class FarmModelTests
     {
         var asset = ScriptableObject.CreateInstance(GameType(name));
         _created.Add(asset);
-        if (GameType("SO_Item").IsInstanceOfType(asset))
+        if (GameType("ItemDefinition").IsInstanceOfType(asset))
             SetField(asset, "_maxInStack", 1);
         return asset;
     }
@@ -48,7 +50,7 @@ public class FarmModelTests
 
     private ScriptableObject Seed(int stages)
     {
-        var seed = Asset("SO_Seed");
+        var seed = Asset("SeedDefinition");
         var tiles = new List<TileBase>();
         for (int i = 0; i < stages; i++)
         {
@@ -71,7 +73,7 @@ public class FarmModelTests
     [Test]
     public void Grow_WithoutSeed_LeavesEmptyCell()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Call(cell, "Grow");
         Assert.AreEqual(-1, Get(cell, "SeedState"));
         Assert.IsNull(Get(cell, "Seed"));
@@ -80,7 +82,7 @@ public class FarmModelTests
     [Test]
     public void Grow_StopsAtLastStage()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(true, Call(cell, "TryPlant", Seed(3)));
         for (int i = 0; i < 10; i++) Call(cell, "Grow");
@@ -90,7 +92,7 @@ public class FarmModelTests
     [Test]
     public void Grow_SingleStage_RemainsAtZero()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(true, Call(cell, "TryPlant", Seed(1)));
         Call(cell, "Grow");
@@ -100,7 +102,7 @@ public class FarmModelTests
     [Test]
     public void Seed_RequiresPlowedEmptyCell()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         var seed = Seed(2);
         Assert.AreEqual(false, Call(seed, "Interact", cell));
         Assert.AreEqual(true, Call(cell, "TryPlow"));
@@ -112,7 +114,7 @@ public class FarmModelTests
     [Test]
     public void EmptySeed_IsRejected()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(false, Call(Seed(0), "Interact", cell));
         Assert.IsNull(Get(cell, "Seed"));
@@ -121,17 +123,17 @@ public class FarmModelTests
     [Test]
     public void Water_OnlySucceedsOnce()
     {
-        var cell = Model("TileFarmData");
-        var can = Asset("SO_WateringCan");
+        var cell = Model("FarmCell");
+        var can = Asset("WateringCanDefinition");
         Assert.AreEqual(true, Call(can, "Interact", cell));
         Assert.AreEqual(false, Call(can, "Interact", cell));
-        Assert.AreEqual(true, Get(cell, "IsWater"));
+        Assert.AreEqual(true, Get(cell, "IsWatered"));
     }
 
     [Test]
     public void Inventory_StacksThenRejectsWhenFull()
     {
-        var definition = Asset("SO_Item");
+        var definition = Asset("ItemDefinition");
         SetField(definition, "_maxInStack", 2);
         var item = definition;
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 1);
@@ -145,7 +147,7 @@ public class FarmModelTests
     [Test]
     public void LastItem_RemovesSlotContents()
     {
-        var definition = Asset("SO_Item");
+        var definition = Asset("ItemDefinition");
         var slot = Model("InventoryItem");
         Call(slot, "AddItem", definition);
         Call(slot, "ReduceCount");
@@ -156,7 +158,7 @@ public class FarmModelTests
     [Test]
     public void Strength_DoesNotDropBelowZero()
     {
-        var definition = Asset("SO_Item");
+        var definition = Asset("ItemDefinition");
         SetField(definition, "_maxStrength", 1);
         var slot = Model("InventoryItem");
         Call(slot, "AddItem", definition);
@@ -178,7 +180,7 @@ public class FarmModelTests
     public void LastItem_ReduceCountTwice_RemainsEmpty()
     {
         var slot = Model("InventoryItem");
-        Call(slot, "AddItem", Asset("SO_Item"));
+        Call(slot, "AddItem", Asset("ItemDefinition"));
         Call(slot, "ReduceCount");
         Call(slot, "ReduceCount");
         Assert.AreEqual(0, Get(slot, "NumberInStack"));
@@ -189,21 +191,21 @@ public class FarmModelTests
     public void Inventory_ZeroCapacity_RejectsItem()
     {
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 0);
-        Assert.AreEqual(false, Call(inventory, "AddItem", Asset("SO_Item")));
+        Assert.AreEqual(false, Call(inventory, "AddItem", Asset("ItemDefinition")));
         Assert.AreEqual(0, ((IList)Get(inventory, "InventoryItemsReadOnly")).Count);
     }
 
     [Test]
     public void Inventory_DifferentItems_UseSeparateSlots()
     {
-        var first = Asset("SO_Item");
-        var second = Asset("SO_Item");
+        var first = Asset("ItemDefinition");
+        var second = Asset("ItemDefinition");
         SetField(first, "_maxInStack", 3);
         SetField(second, "_maxInStack", 3);
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
         Assert.AreEqual(true, Call(inventory, "AddItem", first));
         Assert.AreEqual(true, Call(inventory, "AddItem", second));
-        Assert.AreEqual(false, Call(inventory, "AddItem", Asset("SO_Item")));
+        Assert.AreEqual(false, Call(inventory, "AddItem", Asset("ItemDefinition")));
         var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
         Assert.AreEqual(first, Get(slots[0], "Item"));
         Assert.AreEqual(second, Get(slots[1], "Item"));
@@ -212,7 +214,7 @@ public class FarmModelTests
     [Test]
     public void BreakSeed_ClearsGrowthState_AndAllowsReplanting()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Assert.AreEqual(true, Call(cell, "TryPlow"));
         var seed = Seed(3);
         Assert.AreEqual(true, Call(cell, "TryPlant", seed));
@@ -227,7 +229,7 @@ public class FarmModelTests
     [Test]
     public void InvalidSeed_DoesNotReplaceExistingPlant()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Assert.AreEqual(true, Call(cell, "TryPlow"));
         var seed = Seed(2);
         Assert.AreEqual(true, Call(cell, "TryPlant", seed));
@@ -242,12 +244,12 @@ public class FarmModelTests
         var go = new GameObject("Test inventory");
         go.SetActive(false);
         _created.Add(go);
-        var inventory = go.AddComponent(GameType("Obj_Inventory"));
+        var inventory = go.AddComponent(GameType("InventoryController"));
         SetField(inventory, "_countInventoryCells", 2);
-        Call(inventory, "SetActivItem", 1);
-        Call(inventory, "SetActivItem", -1);
-        Call(inventory, "SetActivItem", 2);
-        Assert.AreEqual(1, Get(inventory, "NumberActivItem"));
+        Call(inventory, "SetActiveSlot", 1);
+        Call(inventory, "SetActiveSlot", -1);
+        Call(inventory, "SetActiveSlot", 2);
+        Assert.AreEqual(1, Get(inventory, "ActiveSlotIndex"));
     }
 
     [Test]
@@ -260,9 +262,9 @@ public class FarmModelTests
         var go = new GameObject("Test inventory");
         go.SetActive(false);
         _created.Add(go);
-        var inventory = go.AddComponent(GameType("Obj_Inventory"));
+        var inventory = go.AddComponent(GameType("InventoryController"));
         SetField(inventory, "_inventorySystem", system);
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         var slot = ((IList)Get(system, "InventoryItemsReadOnly"))[0];
         Call(inventory, "Interact", cell);
         Assert.AreEqual(1, Get(slot, "NumberInStack"));
@@ -276,27 +278,27 @@ public class FarmModelTests
     [Test]
     public void Inventory_ToolLosesStrengthOnlyOnSuccessfulInteraction()
     {
-        var tool = Asset("SO_WateringCan");
+        var tool = Asset("WateringCanDefinition");
         SetField(tool, "_maxStrength", 2);
         var system = Activator.CreateInstance(GameType("InventorySystem"), 1);
         Assert.AreEqual(true, Call(system, "AddItem", tool));
         var go = new GameObject("Test inventory");
         go.SetActive(false);
         _created.Add(go);
-        var inventory = go.AddComponent(GameType("Obj_Inventory"));
+        var inventory = go.AddComponent(GameType("InventoryController"));
         SetField(inventory, "_inventorySystem", system);
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         var slot = ((IList)Get(system, "InventoryItemsReadOnly"))[0];
         Call(inventory, "Interact", cell);
         Call(inventory, "Interact", cell);
         Assert.AreEqual(1, Get(slot, "Strength"));
-        Assert.AreEqual(true, Get(cell, "IsWater"));
+        Assert.AreEqual(true, Get(cell, "IsWatered"));
     }
 
     [Test]
     public void Inventory_ToolsKeepIndependentStrengthEvenWhenStackLimitIsHigher()
     {
-        var tool = Asset("SO_WateringCan");
+        var tool = Asset("WateringCanDefinition");
         SetField(tool, "_maxInStack", 5);
         SetField(tool, "_maxStrength", 10);
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
@@ -315,7 +317,7 @@ public class FarmModelTests
     public void Inventory_InvalidDefinitions_DoNotOccupySlots()
     {
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 1);
-        var invalid = Asset("SO_Item");
+        var invalid = Asset("ItemDefinition");
         SetField(invalid, "_maxInStack", 0);
         Assert.AreEqual(false, Call(inventory, "AddItem", (object)null));
         Assert.AreEqual(false, Call(inventory, "AddItem", invalid));
@@ -329,7 +331,7 @@ public class FarmModelTests
     {
         var pos = new Vector3Int(1, 2, 0);
         var model = Activator.CreateInstance(GameType("FarmModel"), (object)new[] { pos });
-        var cellType = GameType("TileFarmData");
+        var cellType = GameType("FarmCell");
         var cell = Expression.Parameter(cellType, "cell");
         var plow = Expression.Lambda(Expression.Call(cell, cellType.GetMethod("TryPlow")), cell).Compile();
         Assert.AreEqual(false, Call(model, "TryInteract", Vector3Int.zero, plow));
@@ -340,7 +342,7 @@ public class FarmModelTests
     [Test]
     public void EndDay_OnlyWateredPlantsGrow_AndWaterResets()
     {
-        var cell = Model("TileFarmData");
+        var cell = Model("FarmCell");
         Assert.AreEqual(true, Call(cell, "TryPlow"));
         Assert.AreEqual(true, Call(cell, "TryPlant", Seed(3)));
         Assert.AreEqual(false, Call(cell, "EndDay"));
@@ -348,7 +350,7 @@ public class FarmModelTests
         Assert.AreEqual(true, Call(cell, "TryWater"));
         Assert.AreEqual(true, Call(cell, "EndDay"));
         Assert.AreEqual(1, Get(cell, "SeedState"));
-        Assert.AreEqual(false, Get(cell, "IsWater"));
+        Assert.AreEqual(false, Get(cell, "IsWatered"));
         Assert.AreEqual(false, Call(cell, "EndDay"));
         Assert.AreEqual(1, Get(cell, "SeedState"));
         Assert.AreEqual(true, Call(cell, "TryWater"));

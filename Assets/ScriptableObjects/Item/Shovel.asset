@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5ea00f864da6d044dafa8b13184686b6, type: 3}
   m_Name: Shovel
-  m_EditorClassIdentifier: Assembly-CSharp::SO_Shovel
+  m_EditorClassIdentifier: FarmSim.Game::FarmSim.Inventory.ShovelDefinition
   _name: Shovel
   _icon: {fileID: 8190202942815179626, guid: 8753d2d5cc2105346b534c19b00cce88, type: 3}
   _maxInStack: 1
