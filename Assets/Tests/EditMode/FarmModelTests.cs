@@ -87,7 +87,8 @@ public class FarmModelTests
     public void Grow_StopsAtLastStage()
     {
         var cell = Model("TileFarmData");
-        Call(cell, "Plant", Seed(3));
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlant", Seed(3)));
         for (int i = 0; i < 10; i++) Call(cell, "Grow");
         Assert.AreEqual(2, Get(cell, "SeedState"));
     }
@@ -96,7 +97,8 @@ public class FarmModelTests
     public void Grow_SingleStage_RemainsAtZero()
     {
         var cell = Model("TileFarmData");
-        Call(cell, "Plant", Seed(1));
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Assert.AreEqual(true, Call(cell, "TryPlant", Seed(1)));
         Call(cell, "Grow");
         Assert.AreEqual(0, Get(cell, "SeedState"));
     }
@@ -167,5 +169,133 @@ public class FarmModelTests
         Call(slot, "ReduceStrength");
         Call(slot, "ReduceStrength");
         Assert.AreEqual(0, Get(slot, "Strength"));
+    }
+
+    [Test]
+    public void EmptySlot_ReduceCount_RemainsEmpty()
+    {
+        var slot = Model("InventoryItem");
+        Call(slot, "ReduceCount");
+        Assert.AreEqual(0, Get(slot, "NumberInStack"));
+        Assert.IsNull(Get(slot, "Item"));
+    }
+
+    [Test]
+    public void LastItem_ReduceCountTwice_RemainsEmpty()
+    {
+        var slot = Model("InventoryItem");
+        Call(slot, "AddItem", WorldItem(Asset("SO_Item")));
+        Call(slot, "ReduceCount");
+        Call(slot, "ReduceCount");
+        Assert.AreEqual(0, Get(slot, "NumberInStack"));
+        Assert.IsNull(Get(slot, "Item"));
+    }
+
+    [Test]
+    public void Inventory_ZeroCapacity_RejectsItem()
+    {
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 0);
+        Assert.AreEqual(false, Call(inventory, "AddItem", WorldItem(Asset("SO_Item"))));
+        Assert.AreEqual(0, ((IList)Get(inventory, "InventoryItemsReadOnly")).Count);
+    }
+
+    [Test]
+    public void Inventory_DifferentItems_UseSeparateSlots()
+    {
+        var first = Asset("SO_Item");
+        var second = Asset("SO_Item");
+        SetField(first, "_maxInStack", 3);
+        SetField(second, "_maxInStack", 3);
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
+        Assert.AreEqual(true, Call(inventory, "AddItem", WorldItem(first)));
+        Assert.AreEqual(true, Call(inventory, "AddItem", WorldItem(second)));
+        Assert.AreEqual(false, Call(inventory, "AddItem", WorldItem(Asset("SO_Item"))));
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Assert.AreEqual(first, Get(slots[0], "Item"));
+        Assert.AreEqual(second, Get(slots[1], "Item"));
+    }
+
+    [Test]
+    public void BreakSeed_ClearsGrowthState_AndAllowsReplanting()
+    {
+        var cell = Model("TileFarmData");
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        var seed = Seed(3);
+        Assert.AreEqual(true, Call(cell, "TryPlant", seed));
+        Call(cell, "Grow");
+        Call(cell, "BreakSeed");
+        Assert.IsNull(Get(cell, "Seed"));
+        Assert.AreEqual(-1, Get(cell, "SeedState"));
+        Assert.AreEqual(true, Call(cell, "TryPlant", seed));
+        Assert.AreEqual(0, Get(cell, "SeedState"));
+    }
+
+    [Test]
+    public void InvalidSeed_DoesNotReplaceExistingPlant()
+    {
+        var cell = Model("TileFarmData");
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        var seed = Seed(2);
+        Assert.AreEqual(true, Call(cell, "TryPlant", seed));
+        Assert.AreEqual(false, Call(cell, "TryPlant", Seed(0)));
+        Assert.AreEqual(seed, Get(cell, "Seed"));
+        Assert.AreEqual(0, Get(cell, "SeedState"));
+    }
+
+    [Test]
+    public void Inventory_SelectionRejectsOutOfRangeIndices()
+    {
+        var go = new GameObject("Test inventory");
+        go.SetActive(false);
+        _created.Add(go);
+        var inventory = go.AddComponent(GameType("Obj_Inventory"));
+        SetField(inventory, "_countInventoryCells", 2);
+        Call(inventory, "SetActivItem", 1);
+        Call(inventory, "SetActivItem", -1);
+        Call(inventory, "SetActivItem", 2);
+        Assert.AreEqual(1, Get(inventory, "NumberActivItem"));
+    }
+
+    [Test]
+    public void Inventory_SeedConsumedOnlyAfterSuccessfulPlanting()
+    {
+        var seed = Seed(2);
+        SetField(seed, "_maxInStack", 2);
+        var system = Activator.CreateInstance(GameType("InventorySystem"), 1);
+        Assert.AreEqual(true, Call(system, "AddItem", WorldItem(seed)));
+        var go = new GameObject("Test inventory");
+        go.SetActive(false);
+        _created.Add(go);
+        var inventory = go.AddComponent(GameType("Obj_Inventory"));
+        SetField(inventory, "_inventorySystem", system);
+        var cell = Model("TileFarmData");
+        var slot = ((IList)Get(system, "InventoryItemsReadOnly"))[0];
+        Call(inventory, "Interact", cell);
+        Assert.AreEqual(1, Get(slot, "NumberInStack"));
+        cell.GetType().GetField("IsPlow").SetValue(cell, true);
+        Call(inventory, "Interact", cell);
+        Assert.AreEqual(0, Get(slot, "NumberInStack"));
+        Assert.IsNull(Get(slot, "Item"));
+        Assert.AreEqual(seed, Get(cell, "Seed"));
+    }
+
+    [Test]
+    public void Inventory_ToolLosesStrengthOnlyOnSuccessfulInteraction()
+    {
+        var tool = Asset("SO_WateringCan");
+        SetField(tool, "_maxStrength", 2);
+        var system = Activator.CreateInstance(GameType("InventorySystem"), 1);
+        Assert.AreEqual(true, Call(system, "AddItem", WorldItem(tool)));
+        var go = new GameObject("Test inventory");
+        go.SetActive(false);
+        _created.Add(go);
+        var inventory = go.AddComponent(GameType("Obj_Inventory"));
+        SetField(inventory, "_inventorySystem", system);
+        var cell = Model("TileFarmData");
+        var slot = ((IList)Get(system, "InventoryItemsReadOnly"))[0];
+        Call(inventory, "Interact", cell);
+        Call(inventory, "Interact", cell);
+        Assert.AreEqual(1, Get(slot, "Strength"));
+        Assert.AreEqual(true, Get(cell, "IsWater"));
     }
 }
