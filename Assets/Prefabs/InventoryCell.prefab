@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 79581967743749469}
   - component: {fileID: 6612831422108966910}
   - component: {fileID: 3913040311372354719}
+  - component: {fileID: 11400001}
   m_Layer: 5
   m_Name: InventoryCell
   m_TagString: Untagged
@@ -365,3 +366,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+
+--- !u!114 &11400001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2636669635140728701}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a78193d4bdf44bfa943f018c251d17ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _icon: {fileID: 7937531424045634310}
+  _frame: {fileID: 9052502279338491842}
+  _count: {fileID: 5086436965896839493}

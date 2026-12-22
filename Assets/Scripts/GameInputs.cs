@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System;
+using System.Collections.Generic;
 using Zenject;
 
 public class GameInputs : MonoBehaviour
@@ -21,10 +22,7 @@ public class GameInputs : MonoBehaviour
     private InputAction _moveAction;
     private InputAction _openInventoryAction;
 
-    private InputAction _setInventoryActiv1;
-    private InputAction _setInventoryActiv2;
-    private InputAction _setInventoryActiv3;
-    private InputAction _setInventoryActiv4;
+    private readonly List<InputAction> _slotActions = new List<InputAction>();
 
     void Start()
     {
@@ -32,11 +30,8 @@ public class GameInputs : MonoBehaviour
 
         _moveAction = InputSystem.actions.FindAction("Move");
         _openInventoryAction = InputSystem.actions.FindAction("Inventory");
-        // change activ inventory slot
-        _setInventoryActiv1 = InputSystem.actions.FindAction("InventoryActiv1");
-        _setInventoryActiv2 = InputSystem.actions.FindAction("InventoryActiv2");
-        _setInventoryActiv3 = InputSystem.actions.FindAction("InventoryActiv3");
-        _setInventoryActiv4 = InputSystem.actions.FindAction("InventoryActiv4");
+        for (int i = 0; i < _inventory.InventoryCellsCount; i++)
+            _slotActions.Add(InputSystem.actions.FindAction($"InventoryActiv{i + 1}"));
 
     }
 
@@ -47,13 +42,11 @@ public class GameInputs : MonoBehaviour
         _player.Move(movement);
         if (_interactAction.triggered) _farm.TryInteract();
         if (_openInventoryAction.triggered) InventoryRequested?.Invoke();
-        if (_setInventoryActiv1.triggered)
-            _inventory.SetActivItem(0);
-        else if (_setInventoryActiv2.triggered)
-            _inventory.SetActivItem(1);
-        else if (_setInventoryActiv3.triggered)
-            _inventory.SetActivItem(2);
-        else if (_setInventoryActiv4.triggered)
-            _inventory.SetActivItem(3);
+        for (int i = 0; i < _slotActions.Count; i++)
+            if (_slotActions[i] != null && _slotActions[i].triggered)
+            {
+                _inventory.SetActivItem(i);
+                break;
+            }
     }
 }

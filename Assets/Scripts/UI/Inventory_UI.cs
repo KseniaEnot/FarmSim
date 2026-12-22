@@ -1,7 +1,5 @@
 using System.Collections.Generic;
 using Zenject;
-using TMPro;
-using UnityEngine.UI;
 using UnityEngine;
 
 public class Inventory_UI : MonoBehaviour
@@ -14,24 +12,10 @@ public class Inventory_UI : MonoBehaviour
     private GameInputs _inputs;
     private RectTransform _inventoryPanel;
     private RectTransform _inventoryActivCelsPanel;
-    private bool _isActive;
+    private bool _isExpanded;
 
-    private sealed class CellView
-    {
-        public Image Icon;
-        public Image Frame;
-        public TMP_Text Count;
-    }
-
-    private sealed class SlotView
-    {
-        public Image Icon;
-        public TMP_Text Name;
-        public TMP_Text Count;
-    }
-
-    private readonly List<CellView> _cells = new List<CellView>();
-    private readonly List<SlotView> _slots = new List<SlotView>();
+    private readonly List<InventoryCellView> _cells = new List<InventoryCellView>();
+    private readonly List<InventorySlotView> _slots = new List<InventorySlotView>();
     private bool _initialized;
 
     [Inject]
@@ -51,36 +35,23 @@ public class Inventory_UI : MonoBehaviour
         for (int i = 0; i < _inventory.InventoryCellsCount; i++)
         {
             GameObject obj = Instantiate(_inventoryActivCels, _inventoryActivCelsPanel);
-            _cells.Add(new CellView
-            {
-                Icon = obj.transform.Find("InventoryCellImage").GetComponent<Image>(),
-                Frame = obj.transform.Find("InventoryCellActite").GetComponent<Image>(),
-                Count = obj.transform.Find("InventoryCellCount").GetComponent<TMP_Text>()
-            });
+            _cells.Add(obj.GetComponent<InventoryCellView>());
         }
 
         for (int i = 0; i < _inventory.InventorySystem.InventoryItemsReadOnly.Count; i++)
         {
             GameObject obj = Instantiate(_inventorySlot, _inventoryPanel);
-            _slots.Add(new SlotView
-            {
-                Icon = obj.transform.Find("InventorySlotImage").GetComponent<Image>(),
-                Name = obj.transform.Find("InventorySlotName").GetComponent<TMP_Text>(),
-                Count = obj.transform.Find("InventorySlotCount").GetComponent<TMP_Text>()
-            });
+            _slots.Add(obj.GetComponent<InventorySlotView>());
         }
 
         _initialized = true;
-        _isActive = false;
-        _inventoryAllItemsGO.SetActive(false);
-        _inventoryActivCelsGO.SetActive(true);
-        UpdateUI();
+        SetExpanded(false);
     }
 
     public void UpdateUI()
     {
         if (!_initialized) return;
-        if (_isActive) DrawInventory();
+        if (_isExpanded) DrawInventory();
         else DrawInventoryCells();
     }
 
@@ -90,13 +61,7 @@ public class Inventory_UI : MonoBehaviour
         var items = _inventory.InventorySystem.InventoryItemsReadOnly;
         for (int i = 0; i < _cells.Count; i++)
         {
-            InventoryItem item = items[i];
-            bool occupied = item.Item != null;
-            CellView cell = _cells[i];
-            cell.Icon.sprite = occupied ? item.Item.Icon : null;
-            cell.Icon.enabled = occupied;
-            cell.Count.text = occupied ? item.NumberInStack.ToString() : string.Empty;
-            cell.Frame.enabled = i == _inventory.NumberActivItem;
+            _cells[i].Show(items[i], i == _inventory.NumberActivItem);
         }
     }
 
@@ -106,22 +71,21 @@ public class Inventory_UI : MonoBehaviour
         var items = _inventory.InventorySystem.InventoryItemsReadOnly;
         for (int i = 0; i < _slots.Count; i++)
         {
-            InventoryItem item = items[i];
-            bool occupied = item.Item != null;
-            SlotView slot = _slots[i];
-            slot.Icon.sprite = occupied ? item.Item.Icon : null;
-            slot.Icon.enabled = occupied;
-            slot.Name.text = occupied ? item.Item.Name : string.Empty;
-            slot.Count.text = occupied ? item.NumberInStack.ToString() : string.Empty;
+            _slots[i].Show(items[i]);
         }
     }
 
     public void ChangeActivUI()
     {
         if (!_initialized) return;
-        _isActive = !_isActive;
-        _inventoryAllItemsGO.SetActive(_isActive);
-        _inventoryActivCelsGO.SetActive(!_isActive);
+        SetExpanded(!_isExpanded);
+    }
+
+    private void SetExpanded(bool expanded)
+    {
+        _isExpanded = expanded;
+        _inventoryAllItemsGO.SetActive(expanded);
+        _inventoryActivCelsGO.SetActive(!expanded);
         UpdateUI();
     }
 
