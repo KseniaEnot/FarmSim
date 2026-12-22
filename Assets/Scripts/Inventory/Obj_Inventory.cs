@@ -31,12 +31,11 @@ public class Obj_Inventory : MonoBehaviour, IInventory
         _activItem = 0;
     }
 
-    public bool TryAdd(Obj_Item item)
+    public bool TryAdd(SO_Item item)
     {
         if (item == null || !_inventorySystem.AddItem(item))
             return false;
 
-        Destroy(item.gameObject); // todo: consider pooling instead of destroying
         Changed?.Invoke();
         return true;
     }

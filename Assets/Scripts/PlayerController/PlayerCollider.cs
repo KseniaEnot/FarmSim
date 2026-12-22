@@ -12,9 +12,10 @@ public class PlayerCollider : MonoBehaviour
     {
         // todo: collide with different types of items, not just Obj_Item
         Obj_Item item = collision.GetComponent<Obj_Item>();
-        if (item != null)
+        if (item != null && _inventory.TryAdd(item.ItemSO))
         {
-            _inventory.TryAdd(item);
+            item.gameObject.SetActive(false);
+            Destroy(item.gameObject);
         }
     }
 }

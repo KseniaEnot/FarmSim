@@ -1,5 +1,3 @@
-using UnityEngine;
-
 // class for inventory slot, holds the item and its count and strength
 public class InventoryItem
 {
@@ -15,16 +13,19 @@ public class InventoryItem
         _numberInStack = 0;
     }
 
-    public bool AddItem(Obj_Item item)
+    public bool AddItem(SO_Item item)
     {
+        if (item == null || item.MaxInStack < 1)
+            return false;
+
         if (_item == null) // slot is empty
         {
-            _item = item.ItemSO;
+            _item = item;
             _numberInStack = 1;
-            _strength = item.ItemSO.MaxStrength;
+            _strength = item.MaxStrength;
             return true;
         }
-        else if (_item == item.ItemSO && _numberInStack < item.ItemSO.MaxInStack) // slot not empty, but same item and not full
+        else if (_item == item && !(item is SO_Tool) && _numberInStack < item.MaxInStack)
         {
             _numberInStack++;
             return true;

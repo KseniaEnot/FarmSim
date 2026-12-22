@@ -22,6 +22,8 @@ public class FarmModelTests
     {
         var asset = ScriptableObject.CreateInstance(GameType(name));
         _created.Add(asset);
+        if (GameType("SO_Item").IsInstanceOfType(asset))
+            SetField(asset, "_maxInStack", 1);
         return asset;
     }
 
@@ -55,15 +57,6 @@ public class FarmModelTests
         }
         SetField(seed, "_growthProcess", tiles);
         return seed;
-    }
-
-    private object WorldItem(ScriptableObject definition)
-    {
-        var go = new GameObject("Test item");
-        _created.Add(go);
-        var component = go.AddComponent(GameType("Obj_Item"));
-        SetField(component, "_itemSO", definition);
-        return component;
     }
 
     [TearDown]
@@ -139,7 +132,7 @@ public class FarmModelTests
     {
         var definition = Asset("SO_Item");
         SetField(definition, "_maxInStack", 2);
-        var item = WorldItem(definition);
+        var item = definition;
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 1);
         Assert.AreEqual(true, Call(inventory, "AddItem", item));
         Assert.AreEqual(true, Call(inventory, "AddItem", item));
@@ -153,7 +146,7 @@ public class FarmModelTests
     {
         var definition = Asset("SO_Item");
         var slot = Model("InventoryItem");
-        Call(slot, "AddItem", WorldItem(definition));
+        Call(slot, "AddItem", definition);
         Call(slot, "ReduceCount");
         Assert.AreEqual(0, Get(slot, "NumberInStack"));
         Assert.IsNull(Get(slot, "Item"));
@@ -165,7 +158,7 @@ public class FarmModelTests
         var definition = Asset("SO_Item");
         SetField(definition, "_maxStrength", 1);
         var slot = Model("InventoryItem");
-        Call(slot, "AddItem", WorldItem(definition));
+        Call(slot, "AddItem", definition);
         Call(slot, "ReduceStrength");
         Call(slot, "ReduceStrength");
         Assert.AreEqual(0, Get(slot, "Strength"));
@@ -184,7 +177,7 @@ public class FarmModelTests
     public void LastItem_ReduceCountTwice_RemainsEmpty()
     {
         var slot = Model("InventoryItem");
-        Call(slot, "AddItem", WorldItem(Asset("SO_Item")));
+        Call(slot, "AddItem", Asset("SO_Item"));
         Call(slot, "ReduceCount");
         Call(slot, "ReduceCount");
         Assert.AreEqual(0, Get(slot, "NumberInStack"));
@@ -195,7 +188,7 @@ public class FarmModelTests
     public void Inventory_ZeroCapacity_RejectsItem()
     {
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 0);
-        Assert.AreEqual(false, Call(inventory, "AddItem", WorldItem(Asset("SO_Item"))));
+        Assert.AreEqual(false, Call(inventory, "AddItem", Asset("SO_Item")));
         Assert.AreEqual(0, ((IList)Get(inventory, "InventoryItemsReadOnly")).Count);
     }
 
@@ -207,9 +200,9 @@ public class FarmModelTests
         SetField(first, "_maxInStack", 3);
         SetField(second, "_maxInStack", 3);
         var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
-        Assert.AreEqual(true, Call(inventory, "AddItem", WorldItem(first)));
-        Assert.AreEqual(true, Call(inventory, "AddItem", WorldItem(second)));
-        Assert.AreEqual(false, Call(inventory, "AddItem", WorldItem(Asset("SO_Item"))));
+        Assert.AreEqual(true, Call(inventory, "AddItem", first));
+        Assert.AreEqual(true, Call(inventory, "AddItem", second));
+        Assert.AreEqual(false, Call(inventory, "AddItem", Asset("SO_Item")));
         var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
         Assert.AreEqual(first, Get(slots[0], "Item"));
         Assert.AreEqual(second, Get(slots[1], "Item"));
@@ -262,7 +255,7 @@ public class FarmModelTests
         var seed = Seed(2);
         SetField(seed, "_maxInStack", 2);
         var system = Activator.CreateInstance(GameType("InventorySystem"), 1);
-        Assert.AreEqual(true, Call(system, "AddItem", WorldItem(seed)));
+        Assert.AreEqual(true, Call(system, "AddItem", seed));
         var go = new GameObject("Test inventory");
         go.SetActive(false);
         _created.Add(go);
@@ -285,7 +278,7 @@ public class FarmModelTests
         var tool = Asset("SO_WateringCan");
         SetField(tool, "_maxStrength", 2);
         var system = Activator.CreateInstance(GameType("InventorySystem"), 1);
-        Assert.AreEqual(true, Call(system, "AddItem", WorldItem(tool)));
+        Assert.AreEqual(true, Call(system, "AddItem", tool));
         var go = new GameObject("Test inventory");
         go.SetActive(false);
         _created.Add(go);
@@ -297,5 +290,36 @@ public class FarmModelTests
         Call(inventory, "Interact", cell);
         Assert.AreEqual(1, Get(slot, "Strength"));
         Assert.AreEqual(true, Get(cell, "IsWater"));
+    }
+
+    [Test]
+    public void Inventory_ToolsKeepIndependentStrengthEvenWhenStackLimitIsHigher()
+    {
+        var tool = Asset("SO_WateringCan");
+        SetField(tool, "_maxInStack", 5);
+        SetField(tool, "_maxStrength", 10);
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
+        Assert.AreEqual(true, Call(inventory, "AddItem", tool));
+        Assert.AreEqual(true, Call(inventory, "AddItem", tool));
+        Assert.AreEqual(false, Call(inventory, "AddItem", tool));
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Call(slots[0], "ReduceStrength");
+        Assert.AreEqual(9, Get(slots[0], "Strength"));
+        Assert.AreEqual(10, Get(slots[1], "Strength"));
+        Assert.AreEqual(1, Get(slots[0], "NumberInStack"));
+        Assert.AreEqual(1, Get(slots[1], "NumberInStack"));
+    }
+
+    [Test]
+    public void Inventory_InvalidDefinitions_DoNotOccupySlots()
+    {
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 1);
+        var invalid = Asset("SO_Item");
+        SetField(invalid, "_maxInStack", 0);
+        Assert.AreEqual(false, Call(inventory, "AddItem", (object)null));
+        Assert.AreEqual(false, Call(inventory, "AddItem", invalid));
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Assert.IsNull(Get(slots[0], "Item"));
+        Assert.AreEqual(0, Get(slots[0], "NumberInStack"));
     }
 }

@@ -1,5 +1,4 @@
 using UnityEngine;
-using System.Collections;
 using System.Collections.Generic;
 
 // Class for inventory system, which manages the inventory items and their interactions
@@ -22,12 +21,15 @@ public class InventorySystem
         }
     }
 
-    public bool AddItem(Obj_Item item)
+    public bool AddItem(SO_Item item)
     {
+        if (item == null || item.MaxInStack < 1)
+            return false;
+
         for (int i = 0; i < InventoryItems.Length; i++)
         {
             // check if the item can be stacked with an existing item in the inventory
-            if (InventoryItems[i].Item == item.ItemSO && InventoryItems[i].AddItem(item))
+            if (InventoryItems[i].Item == item && InventoryItems[i].AddItem(item))
             {
                 return true;
             }
