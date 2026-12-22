@@ -23,4 +23,11 @@ public sealed class FarmModel
         CellChanged?.Invoke(pos, cell);
         return true;
     }
+
+    public void EndDay()
+    {
+        foreach (var entry in _cells)
+            if (entry.Value.EndDay())
+                CellChanged?.Invoke(entry.Key, entry.Value);
+    }
 }

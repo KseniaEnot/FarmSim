@@ -336,4 +336,36 @@ public class FarmModelTests
         Assert.AreEqual(true, Call(model, "TryInteract", pos, plow));
         Assert.AreEqual(false, Call(model, "TryInteract", pos, plow));
     }
+
+    [Test]
+    public void EndDay_OnlyWateredPlantsGrow_AndWaterResets()
+    {
+        var cell = Model("TileFarmData");
+        Assert.AreEqual(true, Call(cell, "TryPlow"));
+        Assert.AreEqual(true, Call(cell, "TryPlant", Seed(3)));
+        Assert.AreEqual(false, Call(cell, "EndDay"));
+        Assert.AreEqual(0, Get(cell, "SeedState"));
+        Assert.AreEqual(true, Call(cell, "TryWater"));
+        Assert.AreEqual(true, Call(cell, "EndDay"));
+        Assert.AreEqual(1, Get(cell, "SeedState"));
+        Assert.AreEqual(false, Get(cell, "IsWater"));
+        Assert.AreEqual(false, Call(cell, "EndDay"));
+        Assert.AreEqual(1, Get(cell, "SeedState"));
+        Assert.AreEqual(true, Call(cell, "TryWater"));
+        Call(cell, "EndDay");
+        Assert.AreEqual(2, Get(cell, "SeedState"));
+        Call(cell, "TryWater");
+        Call(cell, "EndDay");
+        Assert.AreEqual(2, Get(cell, "SeedState"));
+    }
+
+    [Test]
+    public void Clock_AdvancesMultipleDays_AndKeepsRemainder()
+    {
+        var clock = Activator.CreateInstance(GameType("GameClock"), 10f);
+        Call(clock, "AdvanceTime", 25f);
+        Assert.AreEqual(3, Get(clock, "Day"));
+        Call(clock, "AdvanceTime", 5f);
+        Assert.AreEqual(4, Get(clock, "Day"));
+    }
 }

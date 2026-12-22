@@ -18,13 +18,18 @@ public class FarmSystem : MonoBehaviour
     private IInventory _inventory;
     private FarmModel _model;
     private FarmTilemapView _view;
+    private GameClock _clock;
 
     [Inject]
-    public void Construct(IGeterPlayerInfo playerInteract, IInventory inventory)
+    public void Construct(IGeterPlayerInfo playerInteract, IInventory inventory, GameClock clock)
     {
         _playerInteract = playerInteract;
         _inventory = inventory;
+        _clock = clock;
+        _clock.DayStarted += OnDayStarted;
     }
+
+    private void OnDayStarted(int day) => _model.EndDay();
 
     private void Awake()
     {
@@ -51,6 +56,7 @@ public class FarmSystem : MonoBehaviour
 
     private void OnDestroy()
     {
+        if (_clock != null) _clock.DayStarted -= OnDayStarted;
         if (_model != null) _model.CellChanged -= _view.Refresh;
     }
 }

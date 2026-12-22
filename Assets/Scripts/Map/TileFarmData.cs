@@ -62,4 +62,14 @@ public class TileFarmData
             _seedState++;
         }
     }
+
+    public bool EndDay()
+    {
+        if (!IsWater)
+            return false;
+
+        Grow();
+        IsWater = false;
+        return true;
+    }
 }
