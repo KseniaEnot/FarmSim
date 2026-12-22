@@ -10,6 +10,7 @@ namespace FarmSim
         private float _elapsed;
 
         public int Day { get; private set; } = 1;
+        public float DayProgress => _elapsed / _secondsPerDay;
         public event Action<int> DayStarted;
 
         public GameClock(float secondsPerDay)

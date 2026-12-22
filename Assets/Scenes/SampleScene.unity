@@ -894,7 +894,7 @@ GameObject:
   - component: {fileID: 791749039}
   - component: {fileID: 791749042}
   m_Layer: 5
-  m_Name: InventoryCanvas
+  m_Name: GameCanvas
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -914,6 +914,7 @@ RectTransform:
   m_Children:
   - {fileID: 1035985317}
   - {fileID: 582883277}
+  - {fileID: 1900000001}
   m_Father: {fileID: 633509874}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1212,6 +1213,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1dbdadae4489ac64aa0035cf0a6ae658, type: 3}
   m_Name: 
   m_EditorClassIdentifier: FarmSim.Game::FarmSim.GameInstaller
+  _secondsPerDay: 60
 --- !u!114 &951820228
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4720,6 +4722,76 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2484502210089652867, guid: ce6f4e861afa03d49a438cfe58ac10fe, type: 3}
   m_PrefabInstance: {fileID: 1728118914}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1900000000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 791749038}
+    m_Modifications:
+    - target: {fileID: 101, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 101, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 200
+      objectReference: {fileID: 0}
+    - target: {fileID: 101, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 110
+      objectReference: {fileID: 0}
+    - target: {fileID: 101, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -110
+      objectReference: {fileID: 0}
+    - target: {fileID: 203, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -160
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -118
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 301, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 100
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+--- !u!224 &1900000001 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 101, guid: a71bd27c11a64d6c9e218b64ac150103, type: 3}
+  m_PrefabInstance: {fileID: 1900000000}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1913004734
 GameObject:
