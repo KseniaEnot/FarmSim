@@ -327,6 +327,83 @@ public class FarmModelTests
     }
 
     [Test]
+    public void Inventory_MoveAndSwap_PreserveToolStrength()
+    {
+        var tool = Asset("WateringCanDefinition");
+        SetField(tool, "_maxStrength", 10);
+        var other = Asset("ItemDefinition");
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 3);
+        Call(inventory, "AddItem", tool);
+        Call(inventory, "AddItem", other);
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Call(slots[0], "ReduceStrength");
+        Assert.AreEqual(true, Call(inventory, "MoveOrMerge", 0, 2));
+        Assert.AreEqual(true, Call(inventory, "MoveOrMerge", 2, 1));
+        Assert.AreEqual(tool, Get(slots[1], "Item"));
+        Assert.AreEqual(9, Get(slots[1], "Strength"));
+        Assert.AreEqual(other, Get(slots[2], "Item"));
+        Assert.IsNull(Get(slots[0], "Item"));
+    }
+
+    [Test]
+    public void Inventory_MergeRespectsCapacity_AndRejectsInvalidMoves()
+    {
+        var item = Asset("ItemDefinition");
+        SetField(item, "_maxInStack", 5);
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
+        for (int i = 0; i < 7; i++) Call(inventory, "AddItem", item);
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Assert.AreEqual(true, Call(inventory, "MoveOrMerge", 0, 1));
+        Assert.AreEqual(2, Get(slots[0], "NumberInStack"));
+        Assert.AreEqual(5, Get(slots[1], "NumberInStack"));
+        Assert.AreEqual(false, Call(inventory, "MoveOrMerge", 0, 1));
+        Assert.AreEqual(false, Call(inventory, "MoveOrMerge", -1, 0));
+        Assert.AreEqual(false, Call(inventory, "MoveOrMerge", 0, 2));
+        Assert.AreEqual(false, Call(inventory, "MoveOrMerge", 0, 0));
+        Assert.AreEqual(7, (int)Get(slots[0], "NumberInStack") + (int)Get(slots[1], "NumberInStack"));
+    }
+
+    [Test]
+    public void Inventory_SplitKeepsRemainderAndRequiresFreeSlot()
+    {
+        var item = Asset("ItemDefinition");
+        SetField(item, "_maxInStack", 5);
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 2);
+        for (int i = 0; i < 5; i++) Call(inventory, "AddItem", item);
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Assert.AreEqual(true, Call(inventory, "Split", 0));
+        Assert.AreEqual(3, Get(slots[0], "NumberInStack"));
+        Assert.AreEqual(2, Get(slots[1], "NumberInStack"));
+        Assert.AreEqual(false, Call(inventory, "Split", 0));
+        Assert.AreEqual(false, Call(inventory, "Split", -1));
+        Assert.AreEqual(3, Get(slots[0], "NumberInStack"));
+    }
+
+    [Test]
+    public void Inventory_FullMergeAndToolSwap_DoNotLoseItems()
+    {
+        var item = Asset("ItemDefinition");
+        SetField(item, "_maxInStack", 4);
+        var tool = Asset("WateringCanDefinition");
+        SetField(tool, "_maxStrength", 5);
+        SetField(tool, "_maxInStack", 4);
+        var inventory = Activator.CreateInstance(GameType("InventorySystem"), 4);
+        for (int i = 0; i < 4; i++) Call(inventory, "AddItem", item);
+        Assert.AreEqual(true, Call(inventory, "Split", 0));
+        Call(inventory, "AddItem", tool);
+        Call(inventory, "AddItem", tool);
+        var slots = (IList)Get(inventory, "InventoryItemsReadOnly");
+        Assert.AreEqual(true, Call(inventory, "MoveOrMerge", 0, 1));
+        Assert.IsNull(Get(slots[0], "Item"));
+        Assert.AreEqual(4, Get(slots[1], "NumberInStack"));
+        Call(slots[2], "ReduceStrength");
+        Assert.AreEqual(false, Call(inventory, "Split", 2));
+        Assert.AreEqual(true, Call(inventory, "MoveOrMerge", 2, 3));
+        Assert.AreEqual(4, Get(slots[3], "Strength"));
+        Assert.AreEqual(5, Get(slots[2], "Strength"));
+    }
+
+    [Test]
     public void FarmModel_OnlyAcceptsInteractionsOnExistingCells()
     {
         var pos = new Vector3Int(1, 2, 0);

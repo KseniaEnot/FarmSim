@@ -8,6 +8,8 @@ namespace FarmSim.Inventory
     {
         event Action Changed;
         bool TryAdd(ItemDefinition item);
+        bool MoveOrMerge(int from, int to);
+        bool Split(int index);
         InventorySystem InventorySystem { get; }
         int InventoryCellsCount { get; }
         int ActiveSlotIndex { get; }

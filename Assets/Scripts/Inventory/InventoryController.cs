@@ -43,6 +43,20 @@ namespace FarmSim.Inventory
             return true;
         }
 
+        public bool MoveOrMerge(int from, int to)
+        {
+            if (!_inventorySystem.MoveOrMerge(from, to)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
+        public bool Split(int index)
+        {
+            if (!_inventorySystem.Split(index)) return false;
+            Changed?.Invoke();
+            return true;
+        }
+
         public void SetActiveSlot(int itemNumber)
         {
             // protection against setting the active item index outside the range of inventory cells

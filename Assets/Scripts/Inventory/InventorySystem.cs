@@ -48,6 +48,44 @@ namespace FarmSim.Inventory
             return false;
         }
 
+        private bool ValidIndex(int index) => index >= 0 && index < InventoryItems.Length;
+
+        public bool MoveOrMerge(int from, int to)
+        {
+            if (!ValidIndex(from) || !ValidIndex(to) || from == to) return false;
+            var source = InventoryItems[from];
+            var target = InventoryItems[to];
+            if (source.Item == null) return false;
+
+            if (target.Item == null)
+            {
+                InventoryItems[from] = target;
+                InventoryItems[to] = source;
+                return true;
+            }
+            if (source.Item == target.Item && !(source.Item is ToolDefinition) &&
+                source.Strength == target.Strength)
+                return source.TransferTo(target, source.NumberInStack) > 0;
+
+            InventoryItems[from] = target;
+            InventoryItems[to] = source;
+            return true;
+        }
+
+        public bool Split(int index)
+        {
+            if (!ValidIndex(index)) return false;
+            var source = InventoryItems[index];
+            if (source.Item == null || source.Item is ToolDefinition || source.NumberInStack < 2)
+                return false;
+            for (int i = 0; i < InventoryItems.Length; i++)
+            {
+                if (InventoryItems[i].Item == null)
+                    return source.TransferTo(InventoryItems[i], source.NumberInStack / 2) > 0;
+            }
+            return false;
+        }
+
         public void DebugItems()
         {
             string strLog = "";
